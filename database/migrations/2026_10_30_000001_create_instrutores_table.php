@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('pessoa_juridica_id')->constrained('pessoa_juridicas');
 
             $table->string('nome', 100);
-            $table->string('graduacao', 45)->nullable(); // Ex: Mestre, Contramestre, Faixa Preta
+            $table->string('graduacao', 45)->nullable(); // Ex: Mestre, Contramestre, Corda azul
             $table->string('contato', 45)->nullable();
 
             $table->timestamps();

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('pessoa_juridica_id')->constrained('pessoa_juridicas');
 
-            $table->string('tema', 100); // Ex: Capoeira Angola, Jiu-Jitsu Kids, Muay Thai
+            $table->string('tema', 100); // Ex: Capoeira Angola, Capoeira Regional, Capoeira Infantil
             $table->string('descricao', 255)->nullable();
 
             $table->foreignId('instrutor_id')->constrained('instrutores');

@@ -65,18 +65,16 @@
         // Fotos de fundo do topo (licença livre; créditos em docs/creditos-imagens.md).
         // Uma é sorteada no servidor a cada carregamento da página.
         $fundos = [
-            ['arquivo' => 'fundo-01.jpg', 'alt' => 'Silhueta de praticante de kung fu ao pôr do sol'],
-            ['arquivo' => 'fundo-02.jpg', 'alt' => 'Dois praticantes de karatê treinando ao ar livre'],
-            ['arquivo' => 'fundo-03.jpg', 'alt' => 'Treino de judô em um ginásio'],
-            ['arquivo' => 'fundo-04.jpg', 'alt' => 'Dois lutadores de muay thai no ringue'],
-            ['arquivo' => 'fundo-05.jpg', 'alt' => 'Treino de jiu-jitsu no tatame'],
+            ['arquivo' => 'fundo-06.jpg', 'alt' => 'Dois capoeiristas jogando capoeira na grama, com o mar e as ilhas de Fernando de Noronha ao fundo', 'pos' => 'center 70%'],
+            ['arquivo' => 'fundo-07.jpg', 'alt' => 'Capoeirista em bananeira diante de músicos com berimbau e atabaques em uma praça de Salvador', 'pos' => 'center 65%'],
+            ['arquivo' => 'fundo-08.jpg', 'alt' => 'Dois capoeiristas jogando em uma praça de Salvador, um deles aplicando um golpe de perna', 'pos' => 'center 62%'],
             ['arquivo' => 'fundo-capoeira.png', 'alt' => 'Cena de roda de capoeira com berimbaus'],
         ];
         $fundo = $fundos[array_rand($fundos)];
     @endphp
     <section class="relative h-screen min-h-[600px] flex flex-col">
         <div class="absolute inset-0 z-0">
-            <img src="{{ asset('img/fundos/' . $fundo['arquivo']) }}" alt="{{ $fundo['alt'] }}" class="w-full h-full object-cover object-center grayscale" />
+            <img src="{{ asset('img/fundos/' . $fundo['arquivo']) }}" alt="{{ $fundo['alt'] }}" class="w-full h-full object-cover grayscale" style="object-position: {{ $fundo['pos'] ?? 'center' }}" />
             <!-- Camada âmbar (cor da marca) tingindo a foto, e uma camada escura para o texto branco ter contraste -->
             <div class="absolute inset-0 camada-ambar"></div>
             <div class="absolute inset-0 camada-escura"></div>
@@ -112,7 +110,7 @@
                     Seu treino em<br>um só lugar.
                 </h1>
                 <p class="text-lg md:text-xl text-accent-foreground mb-10 max-w-lg leading-relaxed">
-                    Encontre academias de artes marciais, faça sua matrícula, assine planos e veja seus treinos da semana.
+                    Encontre academias de capoeira, faça sua matrícula, assine planos e veja seus treinos da semana.
                 </p>
                 <div class="flex flex-wrap items-center gap-4">
                     <a href="{{ route('aluno.create') }}" class="bg-primary text-primary-foreground px-8 py-3.5 rounded-md font-medium text-lg shadow-sm hover:brightness-105 transition-all">
@@ -163,7 +161,7 @@
                     <span class="font-serif text-2xl font-bold tracking-tighter">GingaHub</span>
                 </div>
                 <p class="text-accent-foreground/80 leading-relaxed max-w-sm">
-                    Sistema que liga alunos de artes marciais às academias: matrícula, planos e grade de treinos em um só lugar.
+                    Sistema que liga alunos de capoeira às academias: matrícula, planos e grade de treinos em um só lugar.
                 </p>
             </div>
             
@@ -189,7 +187,7 @@
             &copy; {{ date('Y') }} GingaHub. Todos os direitos reservados.
         </div>
         <p class="max-w-7xl mx-auto text-center text-accent-foreground/60 text-xs mt-3">
-            Fotos: Alci Alliata, SOON SANTOS, Konstantinos Papadopoulos e Richard Bustos via Unsplash; Gleb Krasnoborov via Pexels; foto de capoeira de origem desconhecida.
+            Fotos: alexandre saraiva carniato e Priscila Almeida via Pexels; foto de capoeira de origem desconhecida.
         </p>
     </footer>
 

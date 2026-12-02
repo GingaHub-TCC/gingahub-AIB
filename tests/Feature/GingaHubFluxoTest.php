@@ -13,8 +13,8 @@ use Tests\TestCase;
 
 /**
  * Testa os fluxos principais usando os dados do GingaHubSeeder:
- * - academia@teste.com (Ginga Fit) / dojo@teste.com (Dojo Sol Nascente)
- * - aluno@teste.com (matriculado na Ginga Fit, assina "Muay Thai 2x") / aluno2@teste.com (sem matrícula)
+ * - academia@teste.com (Ginga Capoeira) / grupo@teste.com (Grupo Capoeira Beira-Rio)
+ * - aluno@teste.com (matriculado na Ginga Capoeira, assina "Regional 2x") / aluno2@teste.com (sem matrícula)
  */
 class GingaHubFluxoTest extends TestCase
 {
@@ -31,11 +31,11 @@ class GingaHubFluxoTest extends TestCase
     }
 
     private function ginga() {
-        return PessoaJuridica::where('nome_fantasia', 'Ginga Fit Unidade 1')->first();
+        return PessoaJuridica::where('nome_fantasia', 'Ginga Capoeira Unidade 1')->first();
     }
 
-    private function dojo() {
-        return PessoaJuridica::where('nome_fantasia', 'Dojo Sol Nascente')->first();
+    private function grupo() {
+        return PessoaJuridica::where('nome_fantasia', 'Grupo Capoeira Beira-Rio')->first();
     }
 
     // ---------- SEGURANÇA ----------
@@ -55,21 +55,21 @@ class GingaHubFluxoTest extends TestCase
     }
 
     public function test_academia_nao_edita_plano_de_outra_academia() {
-        $planoDoDojo = $this->dojo()->planos()->first();
+        $planoDoGrupo = $this->grupo()->planos()->first();
 
         $this->actingAs($this->usuario('academia@teste.com'))
-            ->get("/dashboard-academia/planos/{$planoDoDojo->id}/edit")->assertNotFound();
+            ->get("/dashboard-academia/planos/{$planoDoGrupo->id}/edit")->assertNotFound();
 
         $this->actingAs($this->usuario('academia@teste.com'))
-            ->delete("/dashboard-academia/planos/{$planoDoDojo->id}")->assertNotFound();
+            ->delete("/dashboard-academia/planos/{$planoDoGrupo->id}")->assertNotFound();
     }
 
     public function test_academia_nao_usa_treino_de_outra_academia_no_plano() {
-        $treinoDoDojo = $this->dojo()->treinos()->first();
+        $treinoDoGrupo = $this->grupo()->treinos()->first();
 
         $this->actingAs($this->usuario('academia@teste.com'))
             ->post('/dashboard-academia/planos', [
-                'nome' => 'Invasor', 'valor' => '10', 'periodicidade' => 'mensal', 'treinos' => [$treinoDoDojo->id],
+                'nome' => 'Invasor', 'valor' => '10', 'periodicidade' => 'mensal', 'treinos' => [$treinoDoGrupo->id],
             ])->assertSessionHasErrors('treinos.0');
     }
 
@@ -85,31 +85,31 @@ class GingaHubFluxoTest extends TestCase
     // ---------- ACADEMIA ----------
 
     public function test_academia_cadastra_instrutor_local_treino_e_plano() {
-        $this->actingAs($this->usuario('dojo@teste.com'));
+        $this->actingAs($this->usuario('grupo@teste.com'));
 
-        $this->post('/dashboard-academia/instrutores', ['nome' => 'Prof. Lia', 'graduacao' => 'Faixa Marrom', 'contato' => '(27) 99999-1111'])
+        $this->post('/dashboard-academia/instrutores', ['nome' => 'Prof. Lia', 'graduacao' => 'Corda azul', 'contato' => '(27) 99999-1111'])
             ->assertRedirect('/dashboard-academia/instrutores');
         $this->post('/dashboard-academia/locais', [
             'nome' => 'Sala 2', 'cep' => '29700-300', 'logradouro' => 'Rua A', 'numero' => '10',
             'bairro' => 'Centro', 'cidade' => 'Colatina', 'estado' => 'es',
         ])->assertRedirect('/dashboard-academia/locais');
 
-        $instrutor = $this->dojo()->instrutores()->where('nome', 'Prof. Lia')->first();
-        $local = $this->dojo()->locais()->where('nome', 'Sala 2')->first();
+        $instrutor = $this->grupo()->instrutores()->where('nome', 'Prof. Lia')->first();
+        $local = $this->grupo()->locais()->where('nome', 'Sala 2')->first();
         $this->assertEquals('ES', $local->endereco->estado);
 
         $this->post('/dashboard-academia/treinos', [
-            'tema' => 'Muay Thai', 'instrutor_id' => $instrutor->id, 'local_id' => $local->id,
+            'tema' => 'Capoeira Regional', 'instrutor_id' => $instrutor->id, 'local_id' => $local->id,
             'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fim' => '08:00',
         ])->assertRedirect('/dashboard-academia/treinos');
 
-        $treino = $this->dojo()->treinos()->where('tema', 'Muay Thai')->first();
+        $treino = $this->grupo()->treinos()->where('tema', 'Capoeira Regional')->first();
 
         $this->post('/dashboard-academia/planos', [
-            'nome' => 'Muay Thai Manhã', 'valor' => '1.099,90', 'periodicidade' => 'trimestral', 'treinos' => [$treino->id],
+            'nome' => 'Regional Manhã', 'valor' => '1.099,90', 'periodicidade' => 'trimestral', 'treinos' => [$treino->id],
         ])->assertRedirect('/dashboard-academia/planos');
 
-        $plano = $this->dojo()->planos()->where('nome', 'Muay Thai Manhã')->first();
+        $plano = $this->grupo()->planos()->where('nome', 'Regional Manhã')->first();
         $this->assertEquals('1099.90', $plano->valor);
         $this->assertEquals([$treino->id], $plano->treinos->pluck('id')->all());
 
@@ -130,7 +130,7 @@ class GingaHubFluxoTest extends TestCase
     }
 
     public function test_plano_com_assinatura_nao_pode_ser_excluido_so_desativado() {
-        $plano = $this->ginga()->planos()->where('nome', 'Muay Thai 2x')->first();
+        $plano = $this->ginga()->planos()->where('nome', 'Regional 2x')->first();
         $this->actingAs($this->usuario('academia@teste.com'));
 
         $this->delete("/dashboard-academia/planos/{$plano->id}")->assertSessionHas('error');
@@ -144,48 +144,48 @@ class GingaHubFluxoTest extends TestCase
 
     public function test_fluxo_completo_matricula_carrinho_pedido() {
         $aluno = $this->usuario('aluno2@teste.com');
-        $dojo = $this->dojo();
-        $jiu = $dojo->planos()->where('nome', 'Jiu-Jitsu Mensal')->first();
-        $judo = $dojo->planos()->where('nome', 'Judô Mensal')->first();
+        $grupo = $this->grupo();
+        $regional = $grupo->planos()->where('nome', 'Regional Mensal')->first();
+        $musicalidade = $grupo->planos()->where('nome', 'Musicalidade Mensal')->first();
 
         $this->actingAs($aluno);
 
         // Sem matrícula não abre a academia
-        $this->get("/academia/{$dojo->id}")->assertRedirect('/academias');
+        $this->get("/academia/{$grupo->id}")->assertRedirect('/academias');
 
-        $this->post("/matricular/{$dojo->id}")->assertSessionHas('success');
-        $this->get("/academia/{$dojo->id}")->assertOk()->assertSee('Jiu-Jitsu Mensal');
+        $this->post("/matricular/{$grupo->id}")->assertSessionHas('success');
+        $this->get("/academia/{$grupo->id}")->assertOk()->assertSee('Regional Mensal');
 
         // Carrinho com dois planos
-        $this->post("/academia/{$dojo->id}/carrinho/{$jiu->id}");
-        $this->post("/academia/{$dojo->id}/carrinho/{$judo->id}");
-        $this->post("/academia/{$dojo->id}/carrinho/{$jiu->id}")->assertSessionHas('warning'); // repetido
-        $this->assertEquals([$jiu->id, $judo->id], session("carrinho.{$dojo->id}"));
+        $this->post("/academia/{$grupo->id}/carrinho/{$regional->id}");
+        $this->post("/academia/{$grupo->id}/carrinho/{$musicalidade->id}");
+        $this->post("/academia/{$grupo->id}/carrinho/{$regional->id}")->assertSessionHas('warning'); // repetido
+        $this->assertEquals([$regional->id, $musicalidade->id], session("carrinho.{$grupo->id}"));
 
-        $this->get("/academia/{$dojo->id}")->assertSee('R$ 260,00');
+        $this->get("/academia/{$grupo->id}")->assertSee('R$ 260,00');
 
         // Finaliza: pedido pago + 2 assinaturas ativas, carrinho vazio
-        $this->post("/academia/{$dojo->id}/finalizar")->assertSessionHas('success');
-        $matricula = $aluno->pessoaFisica->matriculaAtivaEm($dojo->id);
+        $this->post("/academia/{$grupo->id}/finalizar")->assertSessionHas('success');
+        $matricula = $aluno->pessoaFisica->matriculaAtivaEm($grupo->id);
         $this->assertEquals(2, $matricula->assinaturasAtivas()->count());
         $this->assertDatabaseHas('pedidos', ['matricula_id' => $matricula->id, 'valor_total' => 260, 'status' => 'pago']);
-        $this->assertEmpty(session("carrinho.{$dojo->id}", []));
+        $this->assertEmpty(session("carrinho.{$grupo->id}", []));
 
         // Plano já assinado não volta para o carrinho
-        $this->post("/academia/{$dojo->id}/carrinho/{$jiu->id}")->assertSessionHas('warning');
+        $this->post("/academia/{$grupo->id}/carrinho/{$regional->id}")->assertSessionHas('warning');
 
-        $this->get('/dashboard-aluno')->assertOk()->assertSee('Dojo Sol Nascente')->assertSee('Jiu-Jitsu');
+        $this->get('/dashboard-aluno')->assertOk()->assertSee('Grupo Capoeira Beira-Rio')->assertSee('Capoeira Regional');
     }
 
     public function test_aluno_em_varias_academias_com_varios_planos() {
         $aluno = $this->usuario('aluno@teste.com');
-        $dojo = $this->dojo();
-        $combo = $dojo->planos()->where('nome', 'Combo Anual')->first();
+        $grupo = $this->grupo();
+        $combo = $grupo->planos()->where('nome', 'Combo Anual')->first();
 
         $this->actingAs($aluno);
-        $this->post("/matricular/{$dojo->id}");
-        $this->post("/academia/{$dojo->id}/carrinho/{$combo->id}");
-        $this->post("/academia/{$dojo->id}/finalizar");
+        $this->post("/matricular/{$grupo->id}");
+        $this->post("/academia/{$grupo->id}/carrinho/{$combo->id}");
+        $this->post("/academia/{$grupo->id}/finalizar");
 
         $this->assertEquals(2, $aluno->pessoaFisica->matriculas()->where('status', 'ativa')->count());
         $this->assertEquals(2, $aluno->pessoaFisica->assinaturas()->where('assinaturas.status', 'ativa')->count());
@@ -194,9 +194,9 @@ class GingaHubFluxoTest extends TestCase
     public function test_aluno_nao_compra_plano_de_outra_academia_nem_plano_desativado() {
         $aluno = $this->usuario('aluno@teste.com');
         $ginga = $this->ginga();
-        $planoDoDojo = $this->dojo()->planos()->first();
+        $planoDoGrupo = $this->grupo()->planos()->first();
 
-        $this->actingAs($aluno)->post("/academia/{$ginga->id}/carrinho/{$planoDoDojo->id}")->assertNotFound();
+        $this->actingAs($aluno)->post("/academia/{$ginga->id}/carrinho/{$planoDoGrupo->id}")->assertNotFound();
 
         $kids = $ginga->planos()->where('nome', 'Kids')->first();
         $kids->ativo = false;

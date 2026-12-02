@@ -17,7 +17,7 @@
         <div class="grid md:grid-cols-2 gap-5">
             <div>
                 <label for="graduacao" class="rotulo">Graduação</label>
-                <input type="text" id="graduacao" name="graduacao" value="{{ old('graduacao', $instrutor->graduacao ?? '') }}" placeholder="Ex: Faixa Preta, Sensei" maxlength="45" class="campo">
+                <input type="text" id="graduacao" name="graduacao" value="{{ old('graduacao', $instrutor->graduacao ?? '') }}" placeholder="Ex: Mestre, Contramestre, Corda azul" maxlength="45" class="campo">
             </div>
             <div>
                 <label for="contato" class="rotulo">Telefone</label>

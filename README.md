@@ -1,6 +1,6 @@
 # GingaHub - Sistema de Gestão para Academias
 
-O **GingaHub** é uma plataforma desenvolvida para conectar alunos e academias, facilitando a gestão de matrículas, planos e treinos. O foco do projeto é a robustez técnica e a facilidade de uso para centros de artes marciais.
+O **GingaHub** é uma plataforma desenvolvida para conectar alunos e academias, facilitando a gestão de matrículas, planos e treinos. O foco do projeto é a robustez técnica e a facilidade de uso para grupos e academias de capoeira.
 
 ## Status do Projeto: Etapa 1 Concluída
 A fundação do sistema (Autenticação, Identidade e Segurança) está operacional.
@@ -37,9 +37,9 @@ A fundação do sistema (Autenticação, Identidade e Segurança) está operacio
 ### Contas de teste (senha `123456`)
 | E-mail | Perfil |
 |---|---|
-| academia@teste.com | Academia Ginga Fit (com planos, treinos e instrutores) |
-| dojo@teste.com | Academia Dojo Sol Nascente |
-| aluno@teste.com | Aluno matriculado na Ginga Fit, assinando o plano "Regional 2x" |
+| academia@teste.com | Academia Ginga Capoeira Unidade 1 (com planos, treinos e instrutores) |
+| grupo@teste.com | Grupo Capoeira Beira-Rio (gestor Paulo Gestor) |
+| aluno@teste.com | Aluno matriculado na Ginga Capoeira Unidade 1, assinando o plano "Regional 2x" |
 | aluno2@teste.com | Aluno sem matrícula (para testar o fluxo do zero) |
 
 ### Testes automatizados
